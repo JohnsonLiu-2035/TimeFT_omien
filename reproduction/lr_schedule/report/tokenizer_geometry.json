@@ -1,0 +1,71 @@
+{
+  "matrices": {
+    "patch20": {
+      "shape": [
+        320,
+        320
+      ],
+      "rank": 320,
+      "rank_tolerance": 7.105427357601002e-14,
+      "condition_number": 1.0,
+      "condition_number_nonzero": 1.0,
+      "condition_number_unthresholded": 1.0
+    },
+    "timeft_raw": {
+      "shape": [
+        320,
+        7140
+      ],
+      "rank": 301,
+      "rank_tolerance": 2.2067812882945667e-12,
+      "condition_number": null,
+      "condition_number_nonzero": 1.9468177531789645,
+      "condition_number_unthresholded": 1307763948053831.2
+    },
+    "timeft_restore_imag": {
+      "shape": [
+        320,
+        7159
+      ],
+      "rank": 320,
+      "rank_tolerance": 2.212653675476301e-12,
+      "condition_number": 35.21363372331812,
+      "condition_number_nonzero": 35.21363372331812,
+      "condition_number_unthresholded": 35.21363372331812
+    }
+  },
+  "imaginary_bins": [
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96,
+    104,
+    112,
+    120,
+    128,
+    136,
+    144,
+    152
+  ],
+  "imaginary_scale": 0.003125,
+  "minimum_linear_reconstruction_error_from_raw": {
+    "x_319": {
+      "residual_l2": 0.2499999999999994,
+      "squared_error": 0.062499999999999695,
+      "fraction_squared_norm": 0.062499999999999695
+    },
+    "last16_mean": {
+      "residual_l2": 0.0625,
+      "squared_error": 0.003906250000000001,
+      "fraction_squared_norm": 0.06250000000000001
+    }
+  }
+}

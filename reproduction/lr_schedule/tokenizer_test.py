@@ -20,18 +20,21 @@ DATA = Path("results/attribution/data")
 ALPHAS = np.logspace(-8, 8, 33)
 
 
+def history_dc(history, length):
+    history = history.float()
+    mean = history.mean(1, keepdim=True)
+    centered = history - mean
+    scale = (centered.var(1, keepdim=True, unbiased=False) + 1e-5).sqrt()
+    normalized = (centered / scale).transpose(1, 2).reshape(-1, length)
+    return normalized.double().numpy(), mean.flatten().double().numpy(), scale.flatten().double().numpy()
+
+
 def batch_dc(dataset, length, horizon):
-    import torch
     from torch.utils.data import DataLoader
 
     for history, target, _, _ in DataLoader(dataset, batch_size=256):
-        history = history.float()
-        mean = history.mean(1, keepdim=True)
-        centered = history - mean
-        scale = (centered.var(1, keepdim=True, unbiased=False) + 1e-5).sqrt()
-        normalized = (centered / scale).transpose(1, 2).reshape(-1, length)
         future = target[:, -horizon:].float().double().mean(1)
-        yield normalized.double().numpy(), mean.flatten().double().numpy(), scale.flatten().double().numpy(), future.numpy()
+        yield (*history_dc(history, length), future.numpy())
 
 
 def token_map(tokenize, length, expected_shape):
@@ -105,6 +108,28 @@ def dc_loss(stats, weights):
     return (weights * (gram @ weights)).sum(0) - 2 * (cross @ weights) + target_sq
 
 
+def ridge_candidates(train, val, mapping, name):
+    candidates, grid = [], []
+    for standardized in (False, True):
+        weights = ridge_path(train, mapping, standardized)
+        losses = dc_loss(val, weights)
+        if not np.isfinite(losses).all():
+            raise ValueError(f"Nonfinite validation loss for {name}")
+        index = int(losses.argmin())
+        tuning = {"standardized": standardized, "alpha": float(ALPHAS[index]),
+                  "validation_dc_mse": float(losses[index]), "alpha_at_boundary": index in (0, len(ALPHAS) - 1)}
+        candidates.append((tuning, weights[:, index]))
+        grid.extend({"tokenizer": name, "standardized": standardized, "alpha": alpha, "validation_dc_mse": loss}
+                    for alpha, loss in zip(ALPHAS, losses))
+    return candidates, grid
+
+
+def select_ridge(train, val, mapping, name):
+    candidates, grid = ridge_candidates(train, val, mapping, name)
+    best, weights = min(candidates, key=lambda candidate: candidate[0]["validation_dc_mse"])
+    return best, weights, [item[0] for item in candidates], grid
+
+
 def probe(cosine, output, data):
     import torch
 
@@ -150,22 +175,11 @@ def probe(cosine, output, data):
     rows, selected, fit = [], {}, {}
     for name, (tokenize, shape) in tokenizers.items():
         mapping, max_error = token_map(tokenize, length, shape)
-        options = []
-        for standardized in (False, True):
-            weights = ridge_path(train, mapping, standardized)
-            losses = dc_loss(val, weights)
-            if not np.isfinite(losses).all():
-                raise ValueError(f"Nonfinite validation loss for {name}")
-            index = int(losses.argmin())
-            tuning = {"standardized": standardized, "alpha": float(ALPHAS[index]),
-                      "validation_dc_mse": float(losses[index]), "alpha_at_boundary": index in (0, len(ALPHAS) - 1)}
-            options.append((tuning, weights[:, index]))
-            rows.extend({"tokenizer": name, "standardized": standardized, "alpha": alpha, "validation_dc_mse": loss}
-                        for alpha, loss in zip(ALPHAS, losses))
-        best, selected[name] = min(options, key=lambda option: option[0]["validation_dc_mse"])
+        best, selected[name], options, grid = select_ridge(train, val, mapping, name)
+        rows.extend(grid)
         fit[name] = {"raw_token_shape": [shape[0], int(np.prod(shape[1:]))], "features": mapping.shape[1],
                      "linear_map_max_abs_error": max_error,
-                     "by_standardization": [item[0] for item in options], **best}
+                     "by_standardization": options, **best}
         print(name, json.dumps(fit[name]), flush=True)
 
     targets, estimates = [], {name: [] for name in selected}
