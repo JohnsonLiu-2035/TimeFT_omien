@@ -1,0 +1,160 @@
+{
+  "test_origins": 10444,
+  "bootstrap_block": 416,
+  "bootstrap_replicates": 2000,
+  "neural_models": {
+    "patch": {
+      "mse": 0.19932774549136598,
+      "dc": 0.08991704351723344,
+      "shape": 0.10941070197413255,
+      "best_epoch": 3,
+      "stop_epoch": 8,
+      "train_seconds": 455.3604465201497,
+      "train_mse_first_best_last": [
+        0.420426458120346,
+        0.3921788930892944,
+        0.3657289743423462
+      ],
+      "val_mse_first_best_last": [
+        0.459516990745877,
+        0.4511378907863004,
+        0.4635994545195573
+      ]
+    },
+    "timeft": {
+      "mse": 0.2035648198522106,
+      "dc": 0.0934033421413266,
+      "shape": 0.11016147771088404,
+      "best_epoch": 4,
+      "stop_epoch": 9,
+      "train_seconds": 457.18065731972456,
+      "train_mse_first_best_last": [
+        0.4457769095897674,
+        0.4088663458824157,
+        0.3856542706489563
+      ],
+      "val_mse_first_best_last": [
+        0.495286891857783,
+        0.4517179602918065,
+        0.4552587422047868
+      ]
+    },
+    "patch20": {
+      "mse": 0.19795277882722107,
+      "dc": 0.08809257780641847,
+      "shape": 0.10986020102080261,
+      "best_epoch": 4,
+      "stop_epoch": 9,
+      "train_seconds": 441.18459823168814,
+      "train_mse_first_best_last": [
+        0.4214633405208587,
+        0.384665697813034,
+        0.3564840853214264
+      ],
+      "val_mse_first_best_last": [
+        0.4603186580869887,
+        0.451841356853644,
+        0.4675631678582709
+      ]
+    }
+  },
+  "neural_dc_pairs": {
+    "timeft_minus_patch": {
+      "difference": 0.00348629862409315,
+      "interval_95": [
+        0.0010782342369411598,
+        0.0061460093387171785
+      ]
+    },
+    "patch20_minus_patch": {
+      "difference": -0.0018244657108149802,
+      "interval_95": [
+        -0.0032587812710148756,
+        -0.000275741342764551
+      ]
+    },
+    "patch20_minus_timeft": {
+      "difference": -0.005310764334908131,
+      "interval_95": [
+        -0.008336068795726256,
+        -0.002406994295411611
+      ]
+    }
+  },
+  "ridge": {
+    "windows": {
+      "train": 36472,
+      "val": 5175,
+      "test": 10444
+    },
+    "channels": 21,
+    "alpha_min": 1e-08,
+    "alpha_max": 100000000.0,
+    "alpha_count": 33,
+    "input_sha256": "3dcff6f5544877e7bddd0c0d4b12c864f2a4d9ae5999534d141a4e96e00a1a44",
+    "models": {
+      "patch20": {
+        "raw_token_shape": [
+          20,
+          16
+        ],
+        "features": 320,
+        "linear_map_max_abs_error": 0.0,
+        "by_standardization": [
+          {
+            "standardized": false,
+            "alpha": 3.162277660168379e-08,
+            "validation_dc_mse": 0.21164785206042216,
+            "alpha_at_boundary": false
+          },
+          {
+            "standardized": true,
+            "alpha": 3.162277660168379e-08,
+            "validation_dc_mse": 0.21164785211184725,
+            "alpha_at_boundary": false
+          }
+        ],
+        "standardized": false,
+        "alpha": 3.162277660168379e-08,
+        "validation_dc_mse": 0.21164785206042216,
+        "alpha_at_boundary": false,
+        "test_dc_mse": 0.108740731693063
+      },
+      "timeft": {
+        "raw_token_shape": [
+          20,
+          357
+        ],
+        "features": 7140,
+        "linear_map_max_abs_error": 1.4432899320127035e-15,
+        "by_standardization": [
+          {
+            "standardized": false,
+            "alpha": 3.162277660168379e-08,
+            "validation_dc_mse": 0.21212275881360865,
+            "alpha_at_boundary": false
+          },
+          {
+            "standardized": true,
+            "alpha": 1.0,
+            "validation_dc_mse": 0.21096711592730644,
+            "alpha_at_boundary": false
+          }
+        ],
+        "standardized": true,
+        "alpha": 1.0,
+        "validation_dc_mse": 0.21096711592730644,
+        "alpha_at_boundary": false,
+        "test_dc_mse": 0.11048250775026211
+      }
+    },
+    "wall_seconds": 8.366160485893488,
+    "timeft_minus_patch20": {
+      "difference": 0.001741776057199123,
+      "interval_95": [
+        0.0007562678681977961,
+        0.002974237590910547
+      ]
+    }
+  }
+}

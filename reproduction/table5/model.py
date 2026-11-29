@@ -1,5 +1,7 @@
 """Paired PatchTST models using the TimeFT repository's shared forecasting path."""
 
+from copy import copy
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -39,13 +41,20 @@ class TimeFTEmbedding(nn.Module):
 
 class PairedPatchTST(ForecastBackbone):
     def __init__(self, args, variant):
-        super().__init__(args)
-        patch_count = (args.seq_len + args.stride - args.patch_len) // args.stride + 1
-        if variant == "patch":
+        backbone_args = args
+        if variant == "patch20":
+            # The inherited constructor creates an unused frequency projection
+            # before the encoder. Keep its original RNG draws for this control.
+            backbone_args = copy(args)
+            backbone_args.patch_len = backbone_args.stride = 20
+        super().__init__(backbone_args)
+        if variant in ("patch", "patch20"):
+            self.patch_len, self.stride = args.patch_len, args.stride
+            padding = 0 if variant == "patch20" else args.stride
             self.patch_embedding = PatchEmbedding(
-                args.d_model, args.patch_len, args.stride, args.stride, args.dropout
+                args.d_model, args.patch_len, args.stride, padding, args.dropout
             )
-            self.token_count = patch_count
+            self.token_count = (args.seq_len + padding - args.patch_len) // args.stride + 1
         else:
             self.patch_embedding = TimeFTEmbedding(args)
             self.token_count = args.patch_len

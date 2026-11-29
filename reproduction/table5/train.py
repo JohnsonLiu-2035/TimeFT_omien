@@ -109,7 +109,7 @@ def audit_public_model(args, model, sample, device):
                 "public_vs_paired_raw_token_max_abs_diff": (seen[0] - paired_tokens).abs().max().item()}
 
 
-def run(args):
+def run(args, reference_config=None):
     if not torch.cuda.is_available():
         raise RuntimeError("No CUDA GPU available")
     torch.set_float32_matmul_precision("high")
@@ -126,7 +126,8 @@ def run(args):
     args.freq = frequency
     args.task_name = "long_term_forecast"
     args.seq_len, args.label_len, args.pred_len = 320, 48, 96
-    args.patch_len, args.stride, args.hidden_dim = 20, 20, 16
+    args.patch_len = args.stride = 16 if args.variant == "patch20" else 20
+    args.hidden_dim = 16
     args.d_model, args.d_ff, args.e_layers, args.n_heads = 512, 2048, 2, 4
     args.factor, args.dropout, args.activation = 3, 0.1, "gelu"
     args.augmentation_ratio = 0
@@ -139,7 +140,6 @@ def run(args):
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     output = args.output / ("smoke" if args.smoke else "formal") / args.dataset
     trial = output / args.variant
-    trial.mkdir(parents=True, exist_ok=False)
     data = {
         flag: data_dict[key](args=args, root_path=args.root_path, data_path=args.data_path,
                             flag=flag, size=[320, 48, 96], features="M", target="OT",
@@ -172,6 +172,21 @@ def run(args):
               "python": platform.python_version(),
               "torch": str(torch.__version__), "cuda": torch.version.cuda,
               "gpu": torch.cuda.get_device_name(device), "matmul_precision": torch.get_float32_matmul_precision()}
+    if args.variant == "patch20":
+        config["patch_padding"] = 0
+        tokens = model.patch_embedding.tokenize(torch.zeros(1, 1, args.seq_len, device=device))
+        if tokens.shape[-2:] != (20, 16) or head.shape[1] != 20 * args.d_model:
+            raise ValueError(f"Wrong PatchTST-20tok geometry: {tokens.shape}, head {head.shape}")
+    if reference_config is not None:
+        reference = json.loads(reference_config.read_text(encoding="utf-8"))
+        changed = {"variant", "data_dir", "root_path", "output", "patch_len", "stride",
+                   "patch_padding", "parameters", "tokens", "head_in_features"}
+        mismatches = {key: (reference.get(key), config.get(key))
+                      for key in sorted((reference.keys() | config.keys()) - changed)
+                      if reference.get(key) != config.get(key)}
+        if mismatches:
+            raise ValueError(f"Training configuration differs from the cosine control: {mismatches}")
+    trial.mkdir(parents=True, exist_ok=False)
     json_file(trial / "config.json", config)
     print(json.dumps(config), flush=True)
 
@@ -262,10 +277,13 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
-    parser.add_argument("--variant", choices=("patch", "timeft"), required=True)
+    parser.add_argument("--variant", choices=("patch", "timeft", "patch20"), required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("dataset"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=2021)
     parser.add_argument("--lradj", choices=("type1", "cosine"), default="type1")
     parser.add_argument("--smoke", action="store_true")
-    run(parser.parse_args())
+    parser.add_argument("--reference-config", type=Path)
+    arguments = vars(parser.parse_args())
+    reference_config = arguments.pop("reference_config")
+    run(argparse.Namespace(**arguments), reference_config)

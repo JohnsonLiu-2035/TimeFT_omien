@@ -238,11 +238,12 @@ class PatchEmbedding(nn.Module):
         # Residual dropout
         self.dropout = nn.Dropout(dropout)
 
+    def tokenize(self, x):
+        return self.padding_patch_layer(x).unfold(-1, self.patch_len, self.stride)
+
     def forward(self, x):
-        # do patching
         n_vars = x.shape[1]
-        x = self.padding_patch_layer(x)
-        x = x.unfold(dimension=-1, size=self.patch_len, step=self.stride)
+        x = self.tokenize(x)
         x = torch.reshape(x, (x.shape[0] * x.shape[1], x.shape[2], x.shape[3]))
         # Input encoding
         x = self.value_embedding(x) + self.position_embedding(x)
