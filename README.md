@@ -42,7 +42,7 @@
 
 >
 > 🙋 Please let us know if you find out a mistake or have any suggestions!
-> 
+>
 > 🌟 If you find this resource helpful, please consider to star this repository and cite our research:
 
 ## Updates/News:
@@ -92,6 +92,20 @@ The [Table 5 reproduction report](reproduction/table5/report/REPORT.md) covers s
 The [follow-up mechanism study](reproduction/mechanism/report/REPORT.md) tests how TimeFT's frequency-band boundary affects forecast means and evaluates the hypotheses on two held-out Weather years.
 
 Append one entry per experiment batch to the [experiment log](reproduction/EXPERIMENT_LOG.md) with its purpose, setup, outcome, and evidence.
+
+## 🔬 Independent Reproduction & Mechanism Study
+
+This repository also contains an independent reproduction and follow-up study conducted by the repository maintainer. The work extends beyond running the original TimeFT code and includes source-code auditing, controlled experiments, tokenizer-level diagnostics, and end-to-end validation.
+
+- **Table 5 paired reproduction:** six runs on ETTh1, ETTm1, and Weather (320 → 96, seed 2021), with PatchTST and PatchTST + TimeFT evaluated under a shared configuration.
+- **Implementation audit:** identified and fixed a lazily initialized prediction head that was absent from the Adam optimizer parameter list; removed repeated debug-file writes and verified that the tokenizer output remained numerically identical.
+- **Weather diagnosis:** conducted two-year holdout evaluation, missing-value cleaning and retraining, learning-rate schedule ablation, frequency-band error decomposition, and drift-based subgroup analysis.
+- **Tokenizer geometry:** compared equal-width 20-token models, ran zero-training Ridge probes across 7 datasets × 3 prediction horizons, and identified 19 missing imaginary directions in the original 320-step TimeFT mapping.
+- **End-to-end follow-up:** evaluated TimeFT-FullRank and Freq-CompactFullRank on Weather, then tested FullRank across ETTh1, ETTh2, and ETTm2.
+
+**Main findings:** the Table 5 result is dataset-dependent; Weather's additional error is dominated by the forecast mean (DC); restoring the 19 missing directions recovers about 43% of the Weather DC gap in one controlled end-to-end comparison, while cross-ETT gains remain small and dataset-specific. A compact full-rank frequency representation still trails the equal-width time-domain PatchTST on Weather, highlighting the trade-off between frequency-global structure and temporal locality.
+
+See the [complete reproduction and mechanism report](reproduction/SUMMARY.md), including figures, quantitative comparisons, evidence links, and limitations. Detailed experiment records remain available in the [experiment log](reproduction/EXPERIMENT_LOG.md).
 
 Experiments can be run as follows:
 
