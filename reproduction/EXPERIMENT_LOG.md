@@ -64,3 +64,11 @@
 - **结果**　关闭标准化后，秩 301 的正交表示在 21 组均落后，20 组区间全在零以上。补虚部后的满秩正交表示在 21 组均与 PatchTST-20tok 重合。沿用验证集自动选参时，直接补虚部相对原 TimeFT 改善 20 组，19 组区间全在零以下。Weather 正交化缩小三个长度的测试差距约 76%、60% 和 23%，原映射关闭标准化则缩小约 78%、80% 和 87%。自动选参下，附加近期均值在 7 组消除过半劣势，在 Weather 仅消除约 1.5%–1.8%。
 - **结论**　缺失的 19 个方向带来可复现的线性 DC 读出劣势。Weather 的额外放大还与验证集选出的标准化及岭惩罚组合有关。
 - **证据**　[算子几何](lr_schedule/report/tokenizer_geometry.json) · [逐组误差](lr_schedule/report/tokenizer_geometry_metrics.csv) · [配对区间](lr_schedule/report/tokenizer_geometry_contrasts.csv) · [实验脚本](lr_schedule/tokenizer_geometry.py)
+
+## 2026-11-29 · 满秩频域分词的端到端对照 · 已完成
+
+- **设置**　清洗 Weather，320→96，种子 2021，cosine，RTX 3090。复用原 TimeFT 与 PatchTST-20tok，只训练 TimeFT-FullRank 和 Freq-CompactFullRank。两组均为 20 个 token，预测头宽 10,240，编码器初始哈希一致。
+- **开训前核验**　FullRank 每 token 附加 19 个按 0.01767767 缩放的虚部，映射秩 320、条件数 1.95。Compact 以正交实频谱重排为 20×16，映射秩 320、条件数 1.00，参数量与 PatchTST-20tok 同为 7,297,120。
+- **结果**　FullRank 总、DC、形状 MSE 为 0.20135、0.09112、0.11023，最佳/停止轮为 7/12。相对原 TimeFT，DC 差为 −0.00229 [−0.00434, −0.00017]，补回约 43% 的原 DC 差距。Compact 对应 MSE 为 0.20299、0.09208、0.11092，最佳/停止轮为 2/7。Compact 减 FullRank 的 DC 差为 +0.00096 [−0.00089, +0.00283]，两种频域变体相比 PatchTST-20tok 均仍有 DC 劣势。
+- **结论**　补回虚部并对齐尺度在本次端到端对照中改善了 DC。紧凑全频谱分词同时改变 token 组织，结果未达到优于 FullRank 且追平 PatchTST-20tok 的判据。
+- **证据**　[四模型指标、配对区间及损失](lr_schedule/report/fullrank_e2e.json) · [几何核验与评分代码](lr_schedule/fullrank_e2e.py)

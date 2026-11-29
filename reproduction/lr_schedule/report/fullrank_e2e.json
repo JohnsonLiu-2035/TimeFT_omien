@@ -1,0 +1,168 @@
+{
+  "test_origins": 10444,
+  "bootstrap_block": 416,
+  "bootstrap_replicates": 2000,
+  "geometry": {
+    "timeft_fullrank": {
+      "shape": [
+        320,
+        7520
+      ],
+      "rank": 320,
+      "rank_tolerance": 2.3242290319292927e-12,
+      "condition_number": 1.946817753178967,
+      "condition_number_nonzero": 1.946817753178967,
+      "condition_number_unthresholded": 1.946817753178967,
+      "token_shape": [
+        20,
+        376
+      ],
+      "linear_map_max_abs_error": 1.4432899320127035e-15,
+      "encoder_initial_sha256": "2395423151f3cc82e8cce3912df89699c4d2bc86981c735b3a47e668380f680c",
+      "head_width": 10240,
+      "parameters": 7481952,
+      "imaginary_scale": 0.017677669529663688
+    },
+    "freq_compact": {
+      "shape": [
+        320,
+        320
+      ],
+      "rank": 320,
+      "rank_tolerance": 7.105427357601012e-14,
+      "condition_number": 1.0000000000000024,
+      "condition_number_nonzero": 1.0000000000000024,
+      "condition_number_unthresholded": 1.0000000000000024,
+      "token_shape": [
+        20,
+        16
+      ],
+      "linear_map_max_abs_error": 3.552713678800501e-15,
+      "encoder_initial_sha256": "2395423151f3cc82e8cce3912df89699c4d2bc86981c735b3a47e668380f680c",
+      "head_width": 10240,
+      "parameters": 7297120
+    }
+  },
+  "models": {
+    "patch20": {
+      "mse": 0.19795277882722107,
+      "dc": 0.08809257780641847,
+      "shape": 0.10986020102080261,
+      "parameters": 7297120,
+      "best": 4,
+      "stop": 9,
+      "train_seconds": 441.18459823168814,
+      "train_loss_first_best_stop": [
+        0.4214633405208587,
+        0.384665697813034,
+        0.3564840853214264
+      ],
+      "val_loss_first_best_stop": [
+        0.4603186580869887,
+        0.451841356853644,
+        0.4675631678582709
+      ]
+    },
+    "timeft": {
+      "mse": 0.2035648198522106,
+      "dc": 0.0934033421413266,
+      "shape": 0.11016147771088404,
+      "parameters": 7472224,
+      "best": 4,
+      "stop": 9,
+      "train_seconds": 457.18065731972456,
+      "train_loss_first_best_stop": [
+        0.4457769095897674,
+        0.4088663458824157,
+        0.3856542706489563
+      ],
+      "val_loss_first_best_stop": [
+        0.495286891857783,
+        0.4517179602918065,
+        0.4552587422047868
+      ]
+    },
+    "timeft_fullrank": {
+      "mse": 0.2013480469311922,
+      "dc": 0.09111803885645998,
+      "shape": 0.11023000807473221,
+      "parameters": 7481952,
+      "best": 7,
+      "stop": 12,
+      "train_seconds": 599.9984016269445,
+      "train_loss_first_best_stop": [
+        0.4450449645519256,
+        0.3925371766090393,
+        0.3755583167076111
+      ],
+      "val_loss_first_best_stop": [
+        0.4940834002178392,
+        0.4504214054272498,
+        0.4647525938940637
+      ]
+    },
+    "freq_compact": {
+      "mse": 0.20299098692605524,
+      "dc": 0.09207560987108276,
+      "shape": 0.1109153770549725,
+      "parameters": 7297120,
+      "best": 2,
+      "stop": 7,
+      "train_seconds": 344.2370459549129,
+      "train_loss_first_best_stop": [
+        0.4307349622249603,
+        0.3989911675453186,
+        0.3596747815608978
+      ],
+      "val_loss_first_best_stop": [
+        0.4541654803410724,
+        0.4519731431831548,
+        0.4796428152440506
+      ]
+    }
+  },
+  "dc_pairs": {
+    "timeft_fullrank_minus_timeft": {
+      "difference": -0.002285303284866613,
+      "interval_95": [
+        -0.004343794593606881,
+        -0.00016949985236799914
+      ]
+    },
+    "timeft_fullrank_minus_patch20": {
+      "difference": 0.0030254610500415175,
+      "interval_95": [
+        0.00037929828308214933,
+        0.0058488004049199235
+      ]
+    },
+    "freq_compact_minus_timeft": {
+      "difference": -0.001327732270243823,
+      "interval_95": [
+        -0.003866715573378829,
+        0.0011206376640797461
+      ]
+    },
+    "freq_compact_minus_patch20": {
+      "difference": 0.003983032064664308,
+      "interval_95": [
+        0.0014738008833706576,
+        0.0065419775141716255
+      ]
+    },
+    "freq_compact_minus_timeft_fullrank": {
+      "difference": 0.0009575710146227903,
+      "interval_95": [
+        -0.000885730907530592,
+        0.0028342586100182053
+      ]
+    },
+    "timeft_minus_patch20": {
+      "difference": 0.005310764334908131,
+      "interval_95": [
+        0.00240699429541161,
+        0.008336068795726256
+      ]
+    }
+  }
+}

@@ -126,7 +126,7 @@ def run(args, reference_config=None):
     args.freq = frequency
     args.task_name = "long_term_forecast"
     args.seq_len, args.label_len, args.pred_len = 320, 48, 96
-    args.patch_len = args.stride = 16 if args.variant == "patch20" else 20
+    args.patch_len = args.stride = 16 if args.variant in ("patch20", "freq_compact") else 20
     args.hidden_dim = 16
     args.d_model, args.d_ff, args.e_layers, args.n_heads = 512, 2048, 2, 4
     args.factor, args.dropout, args.activation = 3, 0.1, "gelu"
@@ -172,11 +172,15 @@ def run(args, reference_config=None):
               "python": platform.python_version(),
               "torch": str(torch.__version__), "cuda": torch.version.cuda,
               "gpu": torch.cuda.get_device_name(device), "matmul_precision": torch.get_float32_matmul_precision()}
-    if args.variant == "patch20":
+    if args.variant in ("patch20", "freq_compact"):
         config["patch_padding"] = 0
         tokens = model.patch_embedding.tokenize(torch.zeros(1, 1, args.seq_len, device=device))
         if tokens.shape[-2:] != (20, 16) or head.shape[1] != 20 * args.d_model:
-            raise ValueError(f"Wrong PatchTST-20tok geometry: {tokens.shape}, head {head.shape}")
+            raise ValueError(f"Wrong {args.variant} geometry: {tokens.shape}, head {head.shape}")
+    if args.variant == "timeft_fullrank":
+        tokens = model.patch_embedding.raw_tokens(torch.zeros(1, 1, args.seq_len, device=device))
+        if tokens.shape[-2:] != (20, 376) or head.shape[1] != 20 * args.d_model:
+            raise ValueError(f"Wrong full-rank TimeFT geometry: {tokens.shape}, head {head.shape}")
     if reference_config is not None:
         reference = json.loads(reference_config.read_text(encoding="utf-8"))
         changed = {"variant", "data_dir", "root_path", "output", "patch_len", "stride",
@@ -277,7 +281,8 @@ def run(args, reference_config=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
-    parser.add_argument("--variant", choices=("patch", "timeft", "patch20"), required=True)
+    parser.add_argument("--variant", choices=("patch", "timeft", "patch20", "timeft_fullrank", "freq_compact"),
+                        required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("dataset"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=2021)
