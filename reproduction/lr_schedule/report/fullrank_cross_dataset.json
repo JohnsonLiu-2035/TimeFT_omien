@@ -1,0 +1,181 @@
+{
+  "new_training_runs": 5,
+  "bootstrap_block": 416,
+  "bootstrap_replicates": 2000,
+  "datasets": {
+    "ETTh1": {
+      "reused_timeft": true,
+      "test_origins": 2785,
+      "geometry": {
+        "shape": [
+          320,
+          7520
+        ],
+        "rank": 320,
+        "rank_tolerance": 2.3242290319292927e-12,
+        "condition_number": 1.946817753178967,
+        "condition_number_nonzero": 1.946817753178967,
+        "condition_number_unthresholded": 1.946817753178967,
+        "token_shape": [
+          20,
+          376
+        ],
+        "linear_map_max_abs_error": 1.4432899320127035e-15,
+        "encoder_initial_sha256": "2395423151f3cc82e8cce3912df89699c4d2bc86981c735b3a47e668380f680c",
+        "head_width": 10240,
+        "parameters": 7481952,
+        "imaginary_scale": 0.017677669529663688
+      },
+      "models": {
+        "timeft": {
+          "mse": 0.390082839080234,
+          "dc": 0.0630311720293654,
+          "shape": 0.3270516670508687,
+          "best": 13,
+          "stop": 18,
+          "train_seconds": 112.6092970520258
+        },
+        "timeft_fullrank": {
+          "mse": 0.3901360682479786,
+          "dc": 0.06314021743300573,
+          "shape": 0.32699585081497284,
+          "best": 4,
+          "stop": 9,
+          "train_seconds": 38.85078669153154
+        }
+      },
+      "fullrank_minus_timeft": {
+        "mse": {
+          "difference": 5.3229167744505855e-05,
+          "interval_95": [
+            -0.0047462828835968356,
+            0.0049510002070599765
+          ]
+        },
+        "dc": {
+          "difference": 0.00010904540364033736,
+          "interval_95": [
+            -0.003960123415980191,
+            0.004140579419350431
+          ]
+        }
+      }
+    },
+    "ETTh2": {
+      "reused_timeft": false,
+      "test_origins": 2785,
+      "geometry": {
+        "shape": [
+          320,
+          7520
+        ],
+        "rank": 320,
+        "rank_tolerance": 2.3242290319292927e-12,
+        "condition_number": 1.946817753178967,
+        "condition_number_nonzero": 1.946817753178967,
+        "condition_number_unthresholded": 1.946817753178967,
+        "token_shape": [
+          20,
+          376
+        ],
+        "linear_map_max_abs_error": 1.4432899320127035e-15,
+        "encoder_initial_sha256": "2395423151f3cc82e8cce3912df89699c4d2bc86981c735b3a47e668380f680c",
+        "head_width": 10240,
+        "parameters": 7481952,
+        "imaginary_scale": 0.017677669529663688
+      },
+      "models": {
+        "timeft": {
+          "mse": 0.2979937402291,
+          "dc": 0.14333464196018952,
+          "shape": 0.15465909826891056,
+          "best": 2,
+          "stop": 7,
+          "train_seconds": 30.5501815918833
+        },
+        "timeft_fullrank": {
+          "mse": 0.2973116072327294,
+          "dc": 0.1427426527891061,
+          "shape": 0.15456895444362326,
+          "best": 2,
+          "stop": 7,
+          "train_seconds": 30.47516974620521
+        }
+      },
+      "fullrank_minus_timeft": {
+        "mse": {
+          "difference": -0.0006821329963706759,
+          "interval_95": [
+            -0.0009074668638769228,
+            -0.0004923705905932987
+          ]
+        },
+        "dc": {
+          "difference": -0.0005919891710833935,
+          "interval_95": [
+            -0.0008070508558902712,
+            -0.0004082873356753929
+          ]
+        }
+      }
+    },
+    "ETTm2": {
+      "reused_timeft": false,
+      "test_origins": 11425,
+      "geometry": {
+        "shape": [
+          320,
+          7520
+        ],
+        "rank": 320,
+        "rank_tolerance": 2.3242290319292927e-12,
+        "condition_number": 1.946817753178967,
+        "condition_number_nonzero": 1.946817753178967,
+        "condition_number_unthresholded": 1.946817753178967,
+        "token_shape": [
+          20,
+          376
+        ],
+        "linear_map_max_abs_error": 1.4432899320127035e-15,
+        "encoder_initial_sha256": "2395423151f3cc82e8cce3912df89699c4d2bc86981c735b3a47e668380f680c",
+        "head_width": 10240,
+        "parameters": 7481952,
+        "imaginary_scale": 0.017677669529663688
+      },
+      "models": {
+        "timeft": {
+          "mse": 0.17423994288484565,
+          "dc": 0.08590448450197381,
+          "shape": 0.08833545838287184,
+          "best": 6,
+          "stop": 11,
+          "train_seconds": 197.11710058152676
+        },
+        "timeft_fullrank": {
+          "mse": 0.17422583226674238,
+          "dc": 0.08589247192701509,
+          "shape": 0.0883333603397273,
+          "best": 6,
+          "stop": 11,
+          "train_seconds": 196.85365146026015
+        }
+      },
+      "fullrank_minus_timeft": {
+        "mse": {
+          "difference": -1.4110618103273117e-05,
+          "interval_95": [
+            -0.0008477427413568422,
+            0.0005884253719730847
+          ]
+        },
+        "dc": {
+          "difference": -1.2012574958741876e-05,
+          "interval_95": [
+            -0.0006090250747116076,
+            0.0004682688486179717
+          ]
+        }
+      }
+    }
+  }
+}

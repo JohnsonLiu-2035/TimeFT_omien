@@ -72,3 +72,10 @@
 - **结果**　FullRank 总、DC、形状 MSE 为 0.20135、0.09112、0.11023，最佳/停止轮为 7/12。相对原 TimeFT，DC 差为 −0.00229 [−0.00434, −0.00017]，补回约 43% 的原 DC 差距。Compact 对应 MSE 为 0.20299、0.09208、0.11092，最佳/停止轮为 2/7。Compact 减 FullRank 的 DC 差为 +0.00096 [−0.00089, +0.00283]，两种频域变体相比 PatchTST-20tok 均仍有 DC 劣势。
 - **结论**　补回虚部并对齐尺度在本次端到端对照中改善了 DC。紧凑全频谱分词同时改变 token 组织，结果未达到优于 FullRank 且追平 PatchTST-20tok 的判据。
 - **证据**　[四模型指标、配对区间及损失](lr_schedule/report/fullrank_e2e.json) · [几何核验与评分代码](lr_schedule/fullrank_e2e.py)
+
+## 2026-11-29 · 满秩 TimeFT 的跨 ETT 端到端检验 · 已完成
+
+- **设置**　复用 ETTh1 的 3090 cosine TimeFT，只追加 FullRank。ETTh2、ETTm2 各配对训练 TimeFT 与 FullRank。共 5 次训练，320→96，种子 2021，RTX 3090，早停 patience=5。每对编码器初始哈希一致，FullRank 虚部尺度为 0.01767767。
+- **结果**　ETTh2 的总体和 DC MSE 配对差分别为 −0.000682 [−0.000907, −0.000492] 和 −0.000592 [−0.000807, −0.000408]。ETTh1 的两项点估计差分别为 +0.000053 和 +0.000109，ETTm2 为 −0.000014 和 −0.000012，两套数据的两项区间均跨零。
+- **结论**　ETTh2 复现了较小但稳定的改善，ETTh1 与 ETTm2 的点估计接近零。阶段 1 在 Weather 上的改善幅度在本轮三套 ETT 设置中没有复现。
+- **证据**　[六模型指标和配对区间](lr_schedule/report/fullrank_cross_dataset.json) · [五次训练入口](lr_schedule/fullrank_cross_dataset.sh) · [配对核验代码](lr_schedule/fullrank_cross_dataset.py)

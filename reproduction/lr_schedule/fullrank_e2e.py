@@ -18,7 +18,7 @@ PATCH = Path("results/lr_schedule/tokenizer_test/formal/Weather")
 VARIANTS = {"timeft_fullrank": (COSINE, "timeft"), "freq_compact": (PATCH, "patch20")}
 
 
-def geometry(output):
+def geometry(output, variants=VARIANTS):
     import torch
 
     from reproduction.lr_schedule.tokenizer_geometry import column_space
@@ -27,7 +27,7 @@ def geometry(output):
 
     torch.set_num_threads(4)
     diagnostics = {}
-    for name, (root, control_name) in VARIANTS.items():
+    for name, (root, control_name) in variants.items():
         config = read_json(root / control_name / "config.json")
         args = SimpleNamespace(**config)
         torch.manual_seed(args.seed)

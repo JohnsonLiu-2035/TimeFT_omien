@@ -25,7 +25,9 @@ from utils.tools import EarlyStopping, adjust_learning_rate
 
 DATASETS = {
     "ETTh1": ("ETTh1", "ETT-small/ETTh1.csv", "h", 7, 11520),
+    "ETTh2": ("ETTh1", "ETT-small/ETTh2.csv", "h", 7, 11520),
     "ETTm1": ("ETTm1", "ETT-small/ETTm1.csv", "15min", 7, 46080),
+    "ETTm2": ("ETTm1", "ETT-small/ETTm2.csv", "15min", 7, 46080),
     "Weather": ("custom", "weather/weather.csv", "10min", 21, 42157),
 }
 
